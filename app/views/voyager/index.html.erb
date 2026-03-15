@@ -1,0 +1,93 @@
+<div class="dashboard-container" data-controller="voyager">
+  <header>
+    <h1>VOYAGER DASHBOARD</h1>
+    <div class="header-divider"></div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- Dropdown / Planet Section (Stimulus Demo) -->
+    <section class="card planet-section">
+      <div class="card-header">
+        <h2>SYSTEM OVERVIEW</h2>
+        <select data-action="change->voyager#updatePlanet" class="voyager-select">
+          <option value="trappist">TRAPPIST-1</option>
+          <option value="proxima">Proxima Centauri</option>
+          <option value="kepler">Kepler-186f</option>
+        </select>
+      </div>
+      <div id="planet-details-container" data-voyager-target="planetDetails">
+        <%= render partial: "planet_details", locals: { planet: @selected_planet } %>
+      </div>
+    </section>
+
+    <!-- Mission Intelligence Section (Turbo Frame Demo) -->
+    <section class="card mission-section">
+      <div class="card-header">
+        <h2>MISSION INTELLIGENCE</h2>
+        <div class="button-group">
+          <%= link_to "SUMMARY", voyager_feed_path(type: "summary"), class: "voyager-btn", data: { turbo_frame: "mission_feed" } %>
+          <%= link_to "TECHNICAL", voyager_feed_path(type: "technical"), class: "voyager-btn", data: { turbo_frame: "mission_feed" } %>
+          <%= link_to "RECORDS", voyager_feed_path(type: "records"), class: "voyager-btn", data: { turbo_frame: "mission_feed" } %>
+        </div>
+      </div>
+      <turbo-frame id="mission_feed">
+        <%= render partial: "mission_feed", locals: { feed: @current_feed } %>
+      </turbo-frame>
+    </section>
+
+    <!-- Timeline Analysis Section (Lesson 4 - Pro Pattern) -->
+    <section class="card timeline-section">
+      <turbo-frame id="timeline_analysis" data-turbo-action="advance">
+        <div class="card-header">
+          <h2>TIMELINE ANALYSIS (CUBE/FABRIC DEMO)</h2>
+          <%= form_with url: root_path, method: :get, data: { controller: "autosave", turbo_frame: "timeline_analysis" } do |f| %>
+            <%= f.select :time_period, 
+                         options_for_select([["Full Year 2025", "2025"], ["Q1 2025", "Q1_2025"], ["Q2 2025", "Q2_2025"], ["Full Year 2024", "2024"]], @time_period), 
+                         {}, 
+                         data: { action: "change->autosave#submit" }, 
+                         class: "voyager-select" %>
+          <% end %>
+        </div>
+        
+        <div class="analysis-grid">
+          <div class="analysis-tile">
+            <span class="label">COSMIC RADIATION</span>
+            <span class="value"><%= @sensor_readings["radiation"] %> μSv/h</span>
+            <div class="progress-bar"><div class="fill" style="width: <%= @sensor_readings["radiation"] %>%"></div></div>
+          </div>
+          <div class="analysis-tile">
+            <span class="label">INTERSTELLAR VELOCITY</span>
+            <span class="value"><%= @sensor_readings["velocity"] %> km/s</span>
+          </div>
+          <div class="analysis-tile">
+            <span class="label">DARK MATTER DENSITY</span>
+            <span class="value"><%= @sensor_readings["dark_matter"] %> %</span>
+          </div>
+          <div class="analysis-tile">
+            <span class="label">ANOMALY COUNT</span>
+            <span class="value"><%= @sensor_readings["anomaly_count"] %> Detected</span>
+          </div>
+        </div>
+        <p class="timeline-meta">Data retrieved from Fabric Semantic Layer for Stardate: <strong><%= @time_period %></strong></p>
+      </turbo-frame>
+    </section>
+  </main>
+
+  <!-- Turbo Streams Section -->
+  <section class="card broadcast-section" style="margin-top: 30px;">
+    <%= turbo_stream_from "voyager_signals" %>
+    <div class="card-header">
+      <h2>COMMUNICATIONS BEACON</h2>
+      <div class="button-group">
+        <%= button_to "LOCAL SCAN", voyager_scan_path, method: :post, class: "voyager-btn" %>
+        <%= button_to "BROADCAST SIGNAL", voyager_broadcast_path, method: :post, class: "voyager-btn highlight" %>
+      </div>
+    </div>
+    <div id="broadcast-logs" class="broadcast-logs">
+      <div class="log-entry system">
+        <span class="timestamp">[SYSTEM]</span>
+        <span class="message">Beacon ready for transmission...</span>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,6 @@
+<%= turbo_stream.prepend "broadcast-logs" do %>
+  <div class="log-entry system">
+    <span class="timestamp">[<%= @timestamp %>]</span>
+    <span class="message">LOCAL SCAN INITIATED... Sensory array at 100%. No anomalies found.</span>
+  </div>
+<% end %>

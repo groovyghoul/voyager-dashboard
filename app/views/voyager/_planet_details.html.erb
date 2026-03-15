@@ -1,0 +1,12 @@
+<div class="planet-display">
+  <div class="planet-visual" style="background: <%= planet[:color] %>; box-shadow: 0 0 40px <%= planet[:color].split(',').last.gsub(')', '') %>66;"></div>
+  <div class="planet-info">
+    <h3><%= planet[:name] %></h3>
+    <p class="description"><%= planet[:description] %></p>
+    <div class="stats-grid">
+      <div class="stat-item"><span class="label">GRAVITY</span><span class="value"><%= planet[:stats][:gravity] %></span></div>
+      <div class="stat-item"><span class="label">DISTANCE</span><span class="value"><%= planet[:stats][:distance] %></span></div>
+      <div class="stat-item"><span class="label">SURFACE TEMP</span><span class="value"><%= planet[:stats][:temperature] %></span></div>
+    </div>
+  </div>
+</div>
